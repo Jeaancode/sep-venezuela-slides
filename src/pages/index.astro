@@ -1,0 +1,1504 @@
+---
+// src/pages/index.astro — SEP Venezuela · Proyecto II-B
+// Presentación interactiva: Astro + Reveal.js + Chart.js + Canvas
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEP Venezuela · Proyecto II-B</title>
+  <meta name="author" content="César Araujo, Arnaldo Ayala, Jean Ibarra" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css" />
+
+  <style is:inline>
+    :root {
+      --bg:        #050814;
+      --bg-2:      rgba(13, 21, 40, 0.68);
+      --bg-3:      rgba(26, 38, 66, 0.72);
+      --accent:    #38bdf8;
+      --accent-2:  #10b981;
+      --accent-3:  #a855f7;
+      --warn:      #f59e0b;
+      --danger:    #ef4444;
+      --text:      #f1f5f9;
+      --text-2:    #94a3b8;
+      --border:    rgba(56, 189, 248, 0.25);
+      --mx: 50vw;
+      --my: 50vh;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background: #050814 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+    }
+
+    .reveal-viewport, .reveal, .reveal .backgrounds, .reveal .slide-background {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+
+    #nebula-bg {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #spotlight {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 1 !important;
+      pointer-events: none !important;
+      background: radial-gradient(600px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.08), transparent 45%);
+    }
+
+    .reveal {
+      z-index: 2 !important;
+      position: relative !important;
+      color: var(--text);
+      font-size: 25px;
+    }
+
+    .reveal .slides { text-align: left; }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Inter', sans-serif;
+      color: var(--accent);
+      text-transform: none;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.22);
+    }
+    .reveal h1 { font-size: 2.4em; line-height: 1.1; }
+    .reveal h2 { font-size: 1.32em; margin: 0 0 0.4em; }
+    .reveal h3 { font-size: 0.9em; color: var(--accent-2); margin-bottom: 0.3em; }
+
+    .reveal p, .reveal li { color: var(--text); font-size: 0.7em; line-height: 1.55; }
+    .reveal ul { margin: 0.3em 0 0.3em 1em; }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal .slides section.present > * {
+      animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .reveal .slides section.present > *:nth-child(2) { animation-delay: 0.05s; }
+    .reveal .slides section.present > *:nth-child(3) { animation-delay: 0.1s; }
+    .reveal .slides section.present > *:nth-child(4) { animation-delay: 0.15s; }
+
+    .reveal table {
+      font-size: 0.49em;
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      margin: 0.5em 0;
+      background: rgba(11, 18, 34, 0.58);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .reveal table th {
+      background: rgba(30, 48, 84, 0.85);
+      color: var(--accent);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.95em;
+      white-space: nowrap;
+    }
+    .reveal table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text);
+    }
+    .reveal table tr:hover td { background: rgba(56, 189, 248, 0.08); }
+
+    .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+
+    .glass {
+      background: var(--bg-2);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .kpi-card {
+      background: linear-gradient(145deg, rgba(17, 27, 48, 0.78), rgba(26, 39, 68, 0.62));
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.18);
+    }
+    .kpi-card .label {
+      font-size: 0.52em;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .kpi-card .value {
+      font-size: 1.22em;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-card.ok   .value { color: var(--accent-2); }
+    .kpi-card.warn .value { color: var(--warn); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.47em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge.ok      { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.6); }
+    .badge.fail    { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.6); }
+    .badge.info    { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.6); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.52em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn:hover, .btn.active {
+      background: rgba(56, 189, 248, 0.32);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .btn.green { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.16); color: #a7f3d0; }
+    .btn.green:hover, .btn.green.active { background: rgba(16,185,129,0.34); border-color: #10b981; }
+    .btn.warn { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.15); color: #fde68a; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .opt-card {
+      background: rgba(15, 24, 44, 0.72);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .opt-card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,0.65); }
+    .opt-card.winner { border-color: var(--accent-2); box-shadow: 0 0 30px rgba(16, 185, 129, 0.24); }
+    .opt-card h3 { font-size: 1em; margin: 0 0 6px; }
+    .opt-card .price { font-size: 1.5em; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .opt-card.winner .price { color: var(--accent-2); }
+    .opt-card .sub { font-size: 0.52em; color: var(--text-2); margin-top: 4px; }
+
+    .chart-wrap {
+      background: rgba(11, 18, 34, 0.68);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      height: 280px;
+      position: relative;
+    }
+    .chart-wrap.tall { height: 340px; }
+
+    .cover { text-align: center; padding-top: 24px; }
+    .cover .uni {
+      font-size: 0.52em;
+      color: var(--text-2);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .cover h1 {
+      font-size: 2.7em;
+      background: linear-gradient(135deg, #38bdf8 0%, #10b981 55%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cover .subtitle { font-size: 0.8em; color: #cbd5e1; margin: 14px 0 22px; }
+    .cover .authors { font-size: 0.63em; color: var(--text); line-height: 1.75; }
+    .cover .authors strong { color: var(--accent); }
+    .cover-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 190px 78px;
+      gap: 12px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 0.6em;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .slider-row .val { font-weight: 700; color: var(--accent); text-align: right; font-family: 'JetBrains Mono', monospace; }
+
+    .sim-result { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    .sim-result .box {
+      background: rgba(26, 38, 66, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .sim-result .box .lbl { font-size: 0.45em; color: var(--text-2); text-transform: uppercase; }
+    .sim-result .box .val { font-size: 0.92em; font-weight: 800; color: var(--accent-2); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+
+    .slide-num {
+      position: absolute;
+      bottom: 8px;
+      left: 16px;
+      font-size: 0.36em;
+      color: var(--text-2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .topology-svg { width: 100%; max-width: 1080px; margin: 0 auto; display: block; }
+    .svg-node { fill: #111c35; stroke: #38bdf8; stroke-width: 2.5; cursor: pointer; transition: all 0.2s ease; }
+    .svg-node.res { stroke: #f59e0b; }
+    .svg-node:hover, .svg-node.active { fill: #1e3a5f; stroke: #fff; filter: drop-shadow(0 0 10px #38bdf8); }
+    .svg-text { fill: #f1f5f9; font-size: 12px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+    .svg-sub { fill: #94a3b8; font-size: 9px; text-anchor: middle; pointer-events: none; }
+    .svg-line { stroke: #38bdf8; stroke-width: 2.5; fill: none; transition: all 0.25s ease; opacity: 0.8; }
+    .svg-line.l230 { stroke: #10b981; stroke-width: 2; }
+    .svg-line.dim { opacity: 0.12; }
+    .svg-line.hi { opacity: 1; stroke-width: 4; filter: drop-shadow(0 0 6px #38bdf8); }
+
+    #node-inspector {
+      position: fixed;
+      top: 70px;
+      right: 24px;
+      width: 280px;
+      padding: 14px 16px;
+      z-index: 20;
+      font-size: 13px;
+      display: none;
+      border-color: var(--accent);
+    }
+    #node-inspector h4 { margin: 0 0 6px; color: var(--accent); font-size: 15px; }
+    #node-inspector p { margin: 3px 0; font-size: 12px; color: #cbd5e1; }
+
+    .load-bar {
+      display: inline-block;
+      width: 46px;
+      height: 6px;
+      background: rgba(148,163,184,0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .load-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #38bdf8); }
+    .load-bar.warn > i { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+
+    .hud-top {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: linear-gradient(180deg, rgba(5,8,20,0.88), rgba(5,8,20,0));
+      pointer-events: none;
+    }
+    .hud-top > * { pointer-events: auto; }
+    .hud-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #38bdf8, #10b981, #a855f7);
+      width: 0%;
+      z-index: 30;
+      transition: width 0.35s ease;
+    }
+    .hud-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56,189,248,0.22);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .hud-pill:hover, .hud-pill.active {
+      background: rgba(56,189,248,0.22);
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .hud-bottom {
+      position: fixed;
+      bottom: 12px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 16, 30, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .hud-bottom button {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .hud-bottom button:hover { background: rgba(56,189,248,0.2); color: #fff; }
+    .hud-slide-info { font-size: 12px; color: var(--accent); font-family: 'JetBrains Mono', monospace; padding: 0 6px; }
+
+    .reveal .controls { color: #38bdf8 !important; }
+    .reveal .progress { color: #38bdf8 !important; height: 3px; }
+
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; align-items: center; }
+
+    .n1-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    .n1-box {
+      padding: 12px 10px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(16,185,129,0.45);
+      background: rgba(16,185,129,0.1);
+      font-size: 0.58em;
+    }
+    .n1-box .big { font-size: 1.35em; font-weight: 800; color: #34d399; font-family: 'JetBrains Mono', monospace; }
+
+    astro-dev-toolbar { display: none !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="nebula-bg"></canvas>
+<div id="spotlight"></div>
+<div class="hud-progress" id="hud-progress"></div>
+
+<div class="hud-top">
+  <div class="hud-pills" id="quick-nav">
+    <button class="hud-pill" data-go="0">Portada</button>
+    <button class="hud-pill" data-go="1">Resumen</button>
+    <button class="hud-pill" data-go="3">Opciones</button>
+    <button class="hud-pill" data-go="6">Unifilar</button>
+    <button class="hud-pill" data-go="7">Generación</button>
+    <button class="hud-pill" data-go="12">N-1</button>
+    <button class="hud-pill" data-go="13">Costos</button>
+    <button class="hud-pill" data-go="15">Simulador</button>
+  </div>
+</div>
+
+<div id="node-inspector" class="glass"></div>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- 01 · Portada -->
+    <section>
+      <div class="cover">
+        <div class="uni">Universidad Simón Bolívar · CT-3233 Sistemas de Potencia I</div>
+        <h1>SEP Venezuela<br/>Proyecto II-B</h1>
+        <div class="subtitle">
+          Diseño de la red de transmisión interconectada<br/>
+          y verificación de contingencias N-1
+        </div>
+        <div class="authors">
+          <strong>César Araujo</strong> · 17-10028 &nbsp;|&nbsp;
+          <strong>Arnaldo Ayala</strong> · 21-10049 &nbsp;|&nbsp;
+          <strong>Jean Ibarra</strong> · 19-10572<br/>
+          <span style="color: var(--text-2); margin-top: 8px; display: inline-block;">
+            Prof. Luis Andrade · Diciembre 2026
+          </span>
+        </div>
+        <div class="cover-actions">
+          <button class="btn green" onclick="Reveal.slide(1)">Ver resumen</button>
+          <button class="btn" onclick="Reveal.slide(3)">Comparar A / B / C</button>
+          <button class="btn warn" onclick="Reveal.slide(12)">Probar contingencia N-1</button>
+          <button class="btn" onclick="Reveal.slide(15)">Abrir simulador</button>
+        </div>
+      </div>
+      <span class="slide-num">01 / 18</span>
+    </section>
+
+    <!-- 02 · Resumen -->
+    <section>
+      <h2>Resumen del proyecto</h2>
+      <p style="font-size: 0.66em; color: var(--text-2);">
+        Después de comparar tres arquitecturas nos quedamos con la Opción C: una malla de 400 kV en terna simple,
+        anillos de 230 kV y 12 centrales repartidas a 115 kV por todo el país.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card ok" onclick="Reveal.slide(12)">
+          <div class="label">Contingencias N-1</div>
+          <div class="value" data-count="62" data-suffix="/62">0/62</div>
+          <div style="font-size: 0.4em; color: var(--text-2);">cumplen todas · ΔFD 1.2e-9</div>
+        </div>
+        <div class="kpi-card" onclick="Reveal.slide(6)">
+          <div class="label">Tensión (op. normal)</div>
+          <div class="value">0.976–1.025</div>
+          <div style="font-size: 0.4em; color: var(--text-2);">p.u. · pérdidas 21.6 MW</div>
+        </div>
+        <div class="kpi-card" onclick="Reveal.slide(13)">
+          <div class="label">Inversión total</div>
+          <div class="value">$28,185.7 MM</div>
+          <div style="font-size: 0.4em; color: var(--text-2);">0 MVAr en compensadores</div>
+        </div>
+        <div class="kpi-card ok" onclick="Reveal.slide(15)">
+          <div class="label">Recuperación</div>
+          <div class="value">16.75 años</div>
+          <div style="font-size: 0.4em; color: var(--text-2);">CMG $118.57 · TIR 4.26 %</div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding: 12px 18px; margin-top: 12px; font-size: 0.6em;">
+        La red quedó con 29 barras activas, 18 corredores (35 circuitos) y 19 bancos de transformación.
+        No hay un punto único del que dependa todo el sistema.
+      </div>
+      <span class="slide-num">02 / 18</span>
+    </section>
+
+    <!-- 03 · Premisas -->
+    <section>
+      <h2>Premisas con las que trabajamos</h2>
+      <div class="filter-bar">
+        <button class="btn active" onclick="filterPrem('all', this)">Todas</button>
+        <button class="btn" onclick="filterPrem('normal', this)">Operación normal</button>
+        <button class="btn" onclick="filterPrem('n1', this)">Contingencias N-1</button>
+      </div>
+      <table id="premisas-table">
+        <thead>
+          <tr><th>Parámetro</th><th>Cómo lo tomamos</th><th>Aplica</th><th>Fuente</th></tr>
+        </thead>
+        <tbody>
+          <tr data-mode="both"><td>Base del sistema</td><td><code>S_base = 100 MVA</code></td><td><span class="badge info">General</span></td><td>Classroom</td></tr>
+          <tr data-mode="both"><td>Banda de tensión</td><td>0.95 ≤ |V| ≤ 1.05 p.u.</td><td><span class="badge info">Ambos casos</span></td><td>Proyecto-II-B</td></tr>
+          <tr data-mode="normal"><td>Cargabilidad normal</td><td>Líneas, trafos y generadores ≤ 80 % (con la carga completa + 150 MVA de reserva)</td><td><span class="badge ok">Normal</span></td><td>Proyecto-II-B</td></tr>
+          <tr data-mode="n1"><td>Cargabilidad N-1</td><td>Líneas y generadores ≤ 100 %; transformadores ≤ 115 % con taps oficiales</td><td><span class="badge fail">N-1</span></td><td>Proyecto-II-B</td></tr>
+          <tr data-mode="both"><td>Capacidad de línea</td><td><code>S = V_nom · I_max</code> (criterio conservador; aparte reportamos √3·V_nom·I_max)</td><td><span class="badge info">Diseño</span></td><td>Classroom</td></tr>
+          <tr data-mode="both"><td>Modelo de las líneas</td><td>Corta (≤ 80 km), media (80–240 km) o larga hiperbólica (&gt; 240 km)</td><td><span class="badge info">Líneas</span></td><td>P5.pdf, pág. 6</td></tr>
+          <tr data-mode="both"><td>Servidumbre</td><td>20 m en 230 kV y 30 m en 400 kV; +10 % cuando pasa por propiedad privada</td><td><span class="badge info">Geografía</span></td><td>Proyecto-II-B</td></tr>
+          <tr data-mode="both"><td>Barra slack</td><td>Tiene que ser hidroeléctrica, y respaldamos con 4 hidro independientes</td><td><span class="badge info">Generación</span></td><td>Indicaciones</td></tr>
+          <tr data-mode="both"><td>Compensadores</td><td>Decidimos no usar shunt; el costo es de $10,000/kVAr ($10 MM/MVAr)</td><td><span class="badge info">Economía</span></td><td>Proyecto-II-B</td></tr>
+          <tr data-mode="both"><td>Largo de cada tramo</td><td>Menos de 300 km gracias a las tres subestaciones de reserva</td><td><span class="badge ok">Diseño</span></td><td>Propio</td></tr>
+        </tbody>
+      </table>
+      <span class="slide-num">03 / 18</span>
+    </section>
+
+    <!-- 04 · Pre-estudio A/B/C -->
+    <section>
+      <h2>Las tres opciones que simulamos</h2>
+      <p style="font-size: 0.62em; color: var(--text-2);">
+        Todas corridas en GNU Octave (<code>NR.m</code> y <code>Sgbal.m</code>) con la misma demanda de 6,765 MW,
+        contando las tres barras de reserva.
+      </p>
+
+      <div class="three-col" style="margin-top: 12px;">
+        <div class="opt-card" onclick="focusOption('A')">
+          <h3 style="color: var(--warn);">Opción A</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">Malla 400/230 centralizada</div>
+          <div class="price">$30,816.8</div>
+          <div class="sub">MM$ · PRI 21.08 años</div>
+          <div class="sub">Pérdidas 61.1 MW · Vmáx 1.1093 p.u.</div>
+          <span class="badge fail" style="margin-top: 8px;">No cumple</span>
+        </div>
+        <div class="opt-card" onclick="focusOption('B')">
+          <h3 style="color: #a855f7;">Opción B</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">Troncal de 765 kV</div>
+          <div class="price">$42,053.7</div>
+          <div class="sub">MM$ · PRI 32.05 años</div>
+          <div class="sub">Pérdidas 76.0 MW · Vmáx 1.2371 p.u.</div>
+          <span class="badge fail" style="margin-top: 8px;">No cumple</span>
+        </div>
+        <div class="opt-card winner" onclick="focusOption('C')">
+          <h3 style="color: var(--accent-2);">Opción C</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">Malla 400/230/115 con generación distribuida</div>
+          <div class="price">$28,185.7</div>
+          <div class="sub">MM$ · PRI 16.75 años</div>
+          <div class="sub">Pérdidas 21.6 MW · Vmáx 1.0250 p.u.</div>
+          <span class="badge ok" style="margin-top: 8px;">Cumple 62/62</span>
+        </div>
+      </div>
+
+      <div class="glass" style="padding: 10px 14px; margin-top: 12px; font-size: 0.58em;" id="opt-focus-text">
+        <strong>Opción C seleccionada.</strong> Se ahorra unos $6,000 MM en compensadores y $13,868 MM de CAPEX frente a la B.
+        Las pérdidas quedan en 21.6 MW (0.32 %).
+      </div>
+      <span class="slide-num">04 / 18</span>
+    </section>
+
+    <!-- 05 · Por qué la C -->
+    <section>
+      <h2>Por qué nos quedamos con la C</h2>
+      <div class="filter-bar">
+        <button class="btn active" data-metric="capex" onclick="setPreMetric('capex', this)">Inversión (MM$)</button>
+        <button class="btn" data-metric="pri" onclick="setPreMetric('pri', this)">Recuperación (años)</button>
+        <button class="btn" data-metric="losses" onclick="setPreMetric('losses', this)">Pérdidas (MW)</button>
+        <button class="btn" data-metric="vmax" onclick="setPreMetric('vmax', this)">Tensión máx. (p.u.)</button>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-wrap tall">
+          <canvas id="chart-pre-main"></canvas>
+        </div>
+        <div>
+          <div class="glass" style="padding: 14px; font-size: 0.62em;">
+            <h3>Lo que la C evita pagar</h3>
+            <ul>
+              <li>Los autotransformadores de 765 kV son muy caros: en la B la transformación se va a <strong>$12,606 MM</strong>.</li>
+              <li>El efecto Ferranti obliga a compensar: $2,000 MM en la A y $6,000 MM en la B. En la C, <strong>$0</strong>.</li>
+              <li>Las pérdidas bajan de 61.1 / 76.0 MW a <strong>21.6 MW</strong>, casi un 72 % menos.</li>
+              <li>La tensión máxima también queda dentro de rango: <strong>1.0250 p.u.</strong> frente a 1.1093 y 1.2371.</li>
+            </ul>
+          </div>
+          <div class="chart-wrap" style="height: 180px; margin-top: 12px;">
+            <canvas id="chart-pre-secondary"></canvas>
+          </div>
+        </div>
+      </div>
+      <span class="slide-num">05 / 18</span>
+    </section>
+
+    <!-- 06 · Arquitectura -->
+    <section>
+      <h2>Cómo quedó la red: 29 barras activas</h2>
+      <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="kpi-card"><div class="label">Barras</div><div class="value">29</div></div>
+        <div class="kpi-card"><div class="label">Corredores</div><div class="value">18</div></div>
+        <div class="kpi-card"><div class="label">Circuitos</div><div class="value">35</div></div>
+        <div class="kpi-card"><div class="label">Trafos / unidades</div><div class="value">19 / 66</div></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Tipo de barra</th><th>Cantidad</th><th>Detalle</th></tr></thead>
+        <tbody>
+          <tr><td>Carga</td><td>7</td><td>Demanda principal: 6,360 MW / 7,469.2 MVA</td></tr>
+          <tr><td>Reserva</td><td>3</td><td>San Gerónimo, La Horqueta y Yaracuy, con 150 MVA asignados cada una</td></tr>
+          <tr><td>Interconexión 400/230 kV</td><td>7</td><td>Nodos que enlazan los dos niveles de tensión</td></tr>
+          <tr><td>Generación 115 kV</td><td>12</td><td>Hidro, gas, solar y eólica; nada de diésel</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-size: 0.6em; color: var(--accent-2); margin-top: 10px;">
+        Ningún elemento es crítico por sí solo; si cualquiera sale de servicio, la red sigue operando dentro de los límites.
+      </p>
+      <span class="slide-num">06 / 18</span>
+    </section>
+
+    <!-- 07 · Unifilar -->
+    <section>
+      <h2>Diagrama unifilar interactivo</h2>
+      <p style="font-size: 0.56em; color: var(--text-2); margin: 0 0 6px;">
+        
+      </p>
+      <svg class="topology-svg" viewBox="0 0 1100 420" xmlns="http://www.w3.org/2000/svg">
+        <line x1="166" y1="80"  x2="324" y2="80"  class="svg-line" data-a="MCB" data-b="BAR"/>
+        <line x1="376" y1="80"  x2="614" y2="80"  class="svg-line" data-a="BAR" data-b="ROCC"/>
+        <line x1="666" y1="80"  x2="824" y2="80"  class="svg-line" data-a="ROCC" data-b="CCS"/>
+        <line x1="876" y1="80"  x2="994" y2="80"  class="svg-line" data-a="CCS" data-b="MAT"/>
+        <line x1="120" y1="106" x2="620" y2="184" class="svg-line" data-a="MCB" data-b="RCEN"/>
+        <line x1="370" y1="106" x2="630" y2="184" class="svg-line" data-a="BAR" data-b="RCEN"/>
+        <line x1="666" y1="200" x2="834" y2="200" class="svg-line" data-a="RCEN" data-b="RORI"/>
+        <line x1="886" y1="200" x2="1014" y2="200" class="svg-line" data-a="RORI" data-b="BOL"/>
+        <line x1="850" y1="106" x2="660" y2="184" class="svg-line" data-a="CCS" data-b="RCEN"/>
+        <line x1="870" y1="80"  x2="880" y2="184" class="svg-line" data-a="CCS" data-b="RORI"/>
+        <line x1="1020" y1="106" x2="880" y2="184" class="svg-line" data-a="MAT" data-b="RORI"/>
+        <line x1="350" y1="106" x2="160" y2="294" class="svg-line l230" data-a="BAR" data-b="MER"/>
+        <line x1="320" y1="106" x2="310" y2="294" class="svg-line l230" data-a="BAR" data-b="TAC"/>
+        <line x1="140" y1="346" x2="300" y2="346" class="svg-line l230" data-a="MER" data-b="TAC"/>
+        <line x1="140" y1="106" x2="350" y2="294" class="svg-line l230" data-a="MCB" data-b="TAC"/>
+        <line x1="140" y1="106" x2="140" y2="294" class="svg-line l230" data-a="MCB" data-b="MER"/>
+
+        <g class="node-g" data-id="MCB"><circle cx="140" cy="80" r="26" class="svg-node"/><text x="140" y="77" class="svg-text">MCB</text><text x="140" y="95" class="svg-sub">Maracaibo</text></g>
+        <g class="node-g" data-id="BAR"><circle cx="350" cy="80" r="26" class="svg-node"/><text x="350" y="77" class="svg-text">BAR</text><text x="350" y="95" class="svg-sub">Barinas</text></g>
+        <g class="node-g" data-id="ROCC"><circle cx="640" cy="80" r="26" class="svg-node res"/><text x="640" y="77" class="svg-text">ROCC</text><text x="640" y="95" class="svg-sub">Yaracuy (res)</text></g>
+        <g class="node-g" data-id="CCS"><circle cx="850" cy="80" r="26" class="svg-node"/><text x="850" y="77" class="svg-text">CCS</text><text x="850" y="95" class="svg-sub">Caracas</text></g>
+        <g class="node-g" data-id="MAT"><circle cx="1020" cy="80" r="26" class="svg-node"/><text x="1020" y="77" class="svg-text">MAT</text><text x="1020" y="95" class="svg-sub">Maturín</text></g>
+        <g class="node-g" data-id="RCEN"><circle cx="640" cy="200" r="26" class="svg-node res"/><text x="640" y="197" class="svg-text">RCEN</text><text x="640" y="215" class="svg-sub">La Horqueta</text></g>
+        <g class="node-g" data-id="RORI"><circle cx="860" cy="200" r="26" class="svg-node res"/><text x="860" y="197" class="svg-text">RORI</text><text x="860" y="215" class="svg-sub">San Gerónimo</text></g>
+        <g class="node-g" data-id="BOL"><circle cx="1040" cy="200" r="26" class="svg-node"/><text x="1040" y="197" class="svg-text">BOL</text><text x="1040" y="215" class="svg-sub">Bolívar</text></g>
+        <g class="node-g" data-id="MER"><circle cx="140" cy="320" r="26" class="svg-node"/><text x="140" y="317" class="svg-text">MER</text><text x="140" y="335" class="svg-sub">Mérida</text></g>
+        <g class="node-g" data-id="TAC"><circle cx="320" cy="320" r="26" class="svg-node"/><text x="320" y="317" class="svg-text">TAC</text><text x="320" y="335" class="svg-sub">Táchira</text></g>
+      </svg>
+      <span class="slide-num">07 / 18</span>
+    </section>
+
+    <!-- 08 · Generación 1/2 -->
+    <section>
+      <h2>Centrales hidroeléctricas y de gas</h2>
+      <div class="filter-bar" id="gen-filters">
+        <button class="btn active" onclick="filterTech('ALL', this)">Todas (12)</button>
+        <button class="btn" onclick="filterTech('Hidro', this)">Hidro (4)</button>
+        <button class="btn" onclick="filterTech('Gas', this)">Gas (4)</button>
+        <button class="btn" onclick="filterTech('Solar', this)">Solar (3)</button>
+        <button class="btn" onclick="filterTech('Eólica', this)">Eólica (1)</button>
+      </div>
+      <table id="gen-table">
+        <thead>
+          <tr><th>Barra</th><th>Central</th><th>Tecnología</th><th>Unid.</th><th>S_nom</th><th>P_gen</th><th>% Carga</th><th>CAPEX (MM$)</th><th>CMG</th></tr>
+        </thead>
+        <tbody>
+          <tr data-tech="Hidro"><td>GEN-BOL-H1</td><td>C.H. Caroní I (Guri / Caruachi)</td><td>Hidro</td><td>3×750</td><td>2,250</td><td>1,284.2</td><td>68.9 %</td><td>$5,625</td><td>$50</td></tr>
+          <tr data-tech="Hidro"><td>GEN-BOL-H2</td><td>C.H. Caroní II (Macagua)</td><td>Hidro</td><td>3×750</td><td>2,250</td><td>1,200.0</td><td>65.7 %</td><td>$5,625</td><td>$50</td></tr>
+          <tr data-tech="Gas"><td>GEN-MAT-G</td><td>C.T. Gas Monagas (El Furrial)</td><td>Gas</td><td>4×200</td><td>800</td><td>550.0</td><td>68.9 %</td><td>$800</td><td>$250</td></tr>
+          <tr data-tech="Gas"><td>GEN-CCS-G1</td><td>C.T. Gas Tuy (La Raisa)</td><td>Gas</td><td>5×200</td><td>1,000</td><td>640.0</td><td>75.7 %</td><td>$1,000</td><td>$250</td></tr>
+          <tr data-tech="Gas"><td>GEN-CCS-G2</td><td>C.T. Gas Litoral (Tacoa)</td><td>Gas</td><td>5×200</td><td>1,000</td><td>680.0</td><td>68.1 %</td><td>$1,000</td><td>$250</td></tr>
+          <tr data-tech="Gas"><td>GEN-MCB-G</td><td>C.T. Gas Termozulia</td><td>Gas</td><td>4×200</td><td>800</td><td>480.0</td><td>74.3 %</td><td>$800</td><td>$250</td></tr>
+          <tr data-tech="Hidro"><td>GEN-TAC-H</td><td>C.H. Uribante–Caparo</td><td>Hidro</td><td>2×250</td><td>500</td><td>300.0</td><td>66.8 %</td><td>$1,250</td><td>$50</td></tr>
+          <tr data-tech="Hidro"><td>GEN-MER-H</td><td>C.H. Santo Domingo (J.A. Páez)</td><td>Hidro</td><td>2×250</td><td>500</td><td>320.0</td><td>66.3 %</td><td>$1,250</td><td>$50</td></tr>
+          <tr data-tech="Solar"><td>GEN-MCB-S</td><td>Granja Solar Zulia (COL)</td><td>Solar</td><td>12×50</td><td>600</td><td>420.0</td><td>71.1 %</td><td>$600</td><td>$40</td></tr>
+          <tr data-tech="Solar"><td>GEN-BAR-S</td><td>Granja Solar Llanos de Barinas</td><td>Solar</td><td>12×50</td><td>600</td><td>420.0</td><td>70.8 %</td><td>$600</td><td>$40</td></tr>
+          <tr data-tech="Solar"><td>GEN-ORI-S</td><td>Granja Solar Guárico (Oriente)</td><td>Solar</td><td>8×50</td><td>400</td><td>240.0</td><td>71.3 %</td><td>$400</td><td>$40</td></tr>
+          <tr data-tech="Eólica"><td>GEN-OCC-W</td><td>Parque Eólico Occidente (Lara–Falcón)</td><td>Eólica</td><td>8×50</td><td>400</td><td>250.0</td><td>67.9 %</td><td>$480</td><td>$130</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 0.55em; color: var(--text-2); margin-top: 6px;">
+        Las cuatro hidro suman 5,500 MVA y las cuatro de gas 3,600 MVA. Entre las dos aseguran 9,100 MVA firmes para operar de noche.
+      </p>
+      <span class="slide-num">08 / 18</span>
+    </section>
+
+    <!-- 09 · Generación 2/2 -->
+    <section>
+      <h2>Renovables y mezcla del parque</h2>
+      <div class="two-col">
+        <div class="chart-wrap tall">
+          <canvas id="chart-tech-mix"></canvas>
+        </div>
+        <div class="glass" style="padding: 16px;">
+          <h3>Dónde van y cuánto ocupan</h3>
+          <ul style="font-size: 0.64em; line-height: 1.75;">
+            <li><strong>Solar:</strong> 10 m²/kWp. Barinas 600 MVA → 6 km²; Zulia 600 MVA → 6 km²; Guárico 400 MVA → 4 km². En total unos 16 km².</li>
+            <li><strong>Hidroeléctricas:</strong> las cuatro están en cuencas con embalse existente (Caroní I y II, Uribante–Caparo, Santo Domingo).</li>
+            <li><strong>Eólica:</strong> ocho aerogeneradores de 50 MVA en Lara–Falcón.</li>
+            <li>CAPEX de generación: <strong>$19,430 MM</strong>.</li>
+            <li>P_gen total: <strong>6,784.2 MW</strong>.</li>
+            <li>Costo marginal promedio: <strong>$118.57 / MWh</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <span class="slide-num">09 / 18</span>
+    </section>
+
+    <!-- 10 · Corredores 400 -->
+    <section>
+      <h2>Corredores de 400 kV (11 tramos en terna simple)</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Ruta</th><th>km</th><th>Modelo</th><th>Serv.</th><th>% priv.</th><th>CAPEX (MM$)</th><th>%S normal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>L400_BOL_MAT</td><td>Bolívar – Maturín</td><td>177.6</td><td>Media</td><td>30 m</td><td>15 %</td><td>$60.5</td><td><span class="load-bar"><i style="width:12%"></i></span>12.4 %</td></tr>
+          <tr><td>L400_BOL_RORI</td><td>Bolívar – San Gerónimo</td><td>235.1</td><td>Media</td><td>30 m</td><td>—</td><td>$79.9</td><td><span class="load-bar"><i style="width:24%"></i></span>23.8 %</td></tr>
+          <tr><td>L400_MAT_RORI</td><td>Maturín – San Gerónimo</td><td>206.6</td><td>Media</td><td>30 m</td><td>18 %</td><td>$70.6</td><td><span class="load-bar"><i style="width:19%"></i></span>18.8 %</td></tr>
+          <tr><td>L400_RORI_CCS</td><td>San Gerónimo – Caracas</td><td>227.5</td><td>Media</td><td>30 m</td><td>25 %</td><td>$78.3</td><td><span class="load-bar"><i style="width:28%"></i></span>28.4 %</td></tr>
+          <tr><td>L400_RORI_RCEN</td><td>San Gerónimo – La Horqueta</td><td>251.8</td><td>Larga hip.</td><td>30 m</td><td>15 %</td><td>$85.8</td><td><span class="load-bar"><i style="width:30%"></i></span>30.3 %</td></tr>
+          <tr><td>L400_CCS_RCEN</td><td>Caracas – La Horqueta</td><td>123.1</td><td>Media</td><td>30 m</td><td>30 %</td><td>$42.6</td><td><span class="load-bar"><i style="width:15%"></i></span>14.9 %</td></tr>
+          <tr><td>L400_CCS_ROCC</td><td>Caracas – Yaracuy</td><td>264.0</td><td>Larga hip.</td><td>30 m</td><td>35 %</td><td>$91.7</td><td><span class="load-bar"><i style="width:19%"></i></span>19.2 %</td></tr>
+          <tr><td>L400_RCEN_ROCC</td><td>La Horqueta – Yaracuy</td><td>198.5</td><td>Media</td><td>30 m</td><td>22 %</td><td>$68.1</td><td><span class="load-bar"><i style="width:14%"></i></span>14.1 %</td></tr>
+          <tr><td>L400_ROCC_MCB</td><td>Yaracuy – Maracaibo</td><td>251.9</td><td>Larga hip.</td><td>30 m</td><td>20 %</td><td>$86.2</td><td><span class="load-bar"><i style="width:16%"></i></span>16.2 %</td></tr>
+          <tr><td>L400_ROCC_BAR</td><td>Yaracuy – Barinas</td><td>197.1</td><td>Media</td><td>30 m</td><td>22 %</td><td>$67.6</td><td><span class="load-bar"><i style="width:27%"></i></span>26.7 %</td></tr>
+          <tr><td>L400_BAR_MCB</td><td>Barinas – Maracaibo</td><td>261.7</td><td>Larga hip.</td><td>30 m</td><td>20 %</td><td>$89.6</td><td><span class="load-bar"><i style="width:19%"></i></span>18.9 %</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 0.55em; color: var(--text-2);">
+        Las rutas siguen los ejes viales y eléctricos que ya existen. Se evita cruzar el Lago de Maracaibo (se entra por la Costa Oriental, 10.5694°N; −71.5173°O), El Ávila y las zonas urbanas densas.
+      </p>
+      <span class="slide-num">10 / 18</span>
+    </section>
+
+    <!-- 11 · Corredores 230 / 115 -->
+    <section>
+      <h2>Corredores de 230 y 115 kV</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Ruta</th><th>Circ.</th><th>km</th><th>Modelo</th><th>Serv.</th><th>% priv.</th><th>CAPEX (MM$)</th><th>%S normal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>L230_MAT_RORI</td><td>Maturín – San Gerónimo (respaldo)</td><td>2</td><td>207.3</td><td>Media</td><td>20 m</td><td>18 %</td><td>$73.8</td><td><span class="load-bar"><i style="width:16%"></i></span>15.8 %</td></tr>
+          <tr><td>L230_CCS_RCEN</td><td>Caracas – La Horqueta (respaldo)</td><td>4</td><td>123.1</td><td>Media</td><td>20 m</td><td>30 %</td><td>$88.7</td><td><span class="load-bar"><i style="width:17%"></i></span>16.7 %</td></tr>
+          <tr><td>L230_BAR_MER</td><td>Barinas – Mérida</td><td>2</td><td>109.9</td><td>Media</td><td>20 m</td><td>28 %</td><td>$39.5</td><td><span class="load-bar"><i style="width:12%"></i></span>12.3 %</td></tr>
+          <tr><td>L230_MER_TAC</td><td>Mérida – Táchira</td><td>4</td><td>142.5</td><td>Media</td><td>20 m</td><td>28 %</td><td>$102.5</td><td><span class="load-bar"><i style="width:23%"></i></span>23.0 %</td></tr>
+          <tr><td>L230_BAR_TAC</td><td>Barinas – Táchira</td><td>4</td><td>251.6</td><td>Larga hip.</td><td>20 m</td><td>20 %</td><td>$179.7</td><td><span class="load-bar"><i style="width:20%"></i></span>20.2 %</td></tr>
+          <tr><td>L230_MER_MCB</td><td>Mérida – Maracaibo</td><td>2</td><td>233.9</td><td>Media</td><td>20 m</td><td>22 %</td><td>$83.7</td><td><span class="load-bar"><i style="width:27%"></i></span>27.1 %</td></tr>
+          <tr style="background: rgba(245, 158, 11, 0.08);">
+            <td>L115_BAR_SOL</td><td>Granja Solar Barinas – Barinas</td><td>6</td><td>15.6</td><td>Corta</td><td>20 m</td><td>25 %</td><td>$15.8</td><td><span class="load-bar warn"><i style="width:59%"></i></span><strong style="color: var(--warn);">59.0 %</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 10px;">
+        <div class="kpi-card"><div class="label">Circuitos</div><div class="value">35</div></div>
+        <div class="kpi-card"><div class="label">Largo total</div><div class="value">3,478.9 km</div></div>
+        <div class="kpi-card warn"><div class="label">Máx. carga normal</div><div class="value">59.0 %</div></div>
+      </div>
+      <span class="slide-num">11 / 18</span>
+    </section>
+
+    <!-- 12 · Barras de reserva -->
+    <section>
+      <h2>Las tres barras de reserva</h2>
+      <div class="three-col" style="margin-top: 14px;">
+        <div class="opt-card">
+          <h3>San Gerónimo</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">RORI · Guárico–Anzoátegui</div>
+          <div class="price" style="font-size: 1.1em; margin-top: 6px;">150 MVA</div>
+          <div class="sub">fp 0.90 ind. · 50 % crítica</div>
+          <div class="sub" style="color: var(--accent);">9.22°N · 65.28°O</div>
+        </div>
+        <div class="opt-card">
+          <h3>La Horqueta</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">RCEN · Guárico–Aragua</div>
+          <div class="price" style="font-size: 1.1em; margin-top: 6px;">150 MVA</div>
+          <div class="sub">fp 0.90 ind. · 50 % crítica</div>
+          <div class="sub" style="color: var(--accent);">9.55°N · 67.55°O</div>
+        </div>
+        <div class="opt-card">
+          <h3>Yaracuy</h3>
+          <div style="font-size: 0.55em; color: var(--text-2);">ROCC · Centroccidental</div>
+          <div class="price" style="font-size: 1.1em; margin-top: 6px;">150 MVA</div>
+          <div class="sub">fp 0.90 ind. · 50 % crítica</div>
+          <div class="sub" style="color: var(--accent);">10.06°N · 69.28°O</div>
+        </div>
+      </div>
+      <p style="font-size: 0.66em; color: var(--text-2); margin-top: 20px;">
+        Se pensaron para partir los tramos más largos sin tener que ampliar después. Con estas tres barras, el corredor más largo queda en 264 km (Caracas–Yaracuy), dentro del límite de 300 km.
+      </p>
+      <span class="slide-num">12 / 18</span>
+    </section>
+
+    <!-- 13 · Auditoría N-1 -->
+    <section>
+      <h2>Auditoría N-1: cómo aguanta la red</h2>
+      <div class="filter-bar">
+        <button class="btn green" onclick="triggerN1('RANDOM')">Contingencia al azar</button>
+        <button class="btn" onclick="triggerN1('Normal')">Normal</button>
+        <button class="btn" onclick="triggerN1('Línea')">Línea</button>
+        <button class="btn" onclick="triggerN1('TRX')">Transformador</button>
+        <button class="btn" onclick="triggerN1('Gen Total')">Gen. total</button>
+        <button class="btn" onclick="triggerN1('Gen Parcial')">Gen. parcial</button>
+      </div>
+
+      <div class="n1-grid">
+        <div class="n1-box"><div class="big">1/1</div>Normal</div>
+        <div class="n1-box"><div class="big">18/18</div>Líneas</div>
+        <div class="n1-box"><div class="big">19/19</div>Trafos</div>
+        <div class="n1-box"><div class="big">12/12</div>Gen. total</div>
+        <div class="n1-box"><div class="big">12/12</div>Gen. parcial</div>
+      </div>
+
+      <div class="two-col" style="margin-top: 14px;">
+        <div class="glass" style="padding: 14px; font-size: 0.66em;" id="n1-readout">
+          <strong style="color: var(--accent-2);">Operación normal</strong><br/>
+          Vmin <code>0.976 p.u.</code> · Vmax <code>1.025 p.u.</code> · pérdidas <code>21.6 MW</code> · ΔFD <code>1.2e-9</code>
+        </div>
+        <div class="chart-wrap" style="height: 150px;">
+          <canvas id="chart-n1-profile"></canvas>
+        </div>
+      </div>
+      <span class="slide-num">13 / 18</span>
+    </section>
+
+    <!-- 14 · CAPEX -->
+    <section>
+      <h2>Cuánto cuesta la red</h2>
+      <div class="two-col">
+        <div class="chart-wrap tall">
+          <canvas id="chart-capex-donut"></canvas>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Componente</th><th>CAPEX (MM$)</th><th>%</th></tr></thead>
+            <tbody>
+              <tr><td>Parque de generación (12)</td><td>$19,430.0</td><td>68.9 %</td></tr>
+              <tr><td>Líneas (18 corredores)</td><td>$1,404.7</td><td>5.0 %</td></tr>
+              <tr><td>Transformación (19 bancos)</td><td>$7,351.0</td><td>26.1 %</td></tr>
+              <tr><td>Compensadores shunt</td><td style="color: var(--accent-2);"><strong>$0.0</strong></td><td>0.0 %</td></tr>
+              <tr style="background: rgba(16, 185, 129, 0.1);">
+                <td><strong>Total</strong></td><td><strong>$28,185.7</strong></td><td><strong>100 %</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size: 0.55em; color: var(--text-2); margin-top: 10px;">
+            Capital inicial $600 MM · presupuesto anual $50 MM/año · cargo facturado +20 % · inflación 0 %.
+          </p>
+        </div>
+      </div>
+      <span class="slide-num">14 / 18</span>
+    </section>
+
+    <!-- 15 · PRI y flujo de caja -->
+    <section>
+      <h2>Recuperación de la inversión</h2>
+      <div class="two-col">
+        <div class="chart-wrap tall">
+          <canvas id="chart-pri-curve"></canvas>
+        </div>
+        <div>
+          <div class="kpi-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="kpi-card ok"><div class="label">PRI</div><div class="value">16.75</div><div style="font-size: 0.4em; color: var(--text-2);">años</div></div>
+            <div class="kpi-card"><div class="label">TIR</div><div class="value">4.26 %</div></div>
+            <div class="kpi-card"><div class="label">CMG</div><div class="value">$118.57</div><div style="font-size: 0.4em; color: var(--text-2);">/ MWh</div></div>
+            <div class="kpi-card"><div class="label">CAPEX</div><div class="value">$28,185.7</div><div style="font-size: 0.4em; color: var(--text-2);">MM$</div></div>
+          </div>
+          <p style="font-size: 0.6em; color: var(--text-2); margin-top: 10px;">
+            Fuente: <code>economico/Analisis_Economico_SEP.xlsx</code>. Horizonte de 30 años y tasa real del 3 %.
+          </p>
+        </div>
+      </div>
+      <span class="slide-num">15 / 18</span>
+    </section>
+
+    <!-- 16 · Simulador -->
+    <section>
+      <h2>Simulador financiero en vivo</h2>
+      <div class="filter-bar">
+        <button class="btn green" onclick="setPreset(3, 20, 30)">Configuración oficial (16.75 a)</button>
+        <button class="btn" onclick="setPreset(3, 16, 30)">Escenario tipo A (~21 a)</button>
+        <button class="btn" onclick="setPreset(3, 12, 30)">Escenario tipo B (~32 a)</button>
+        <button class="btn warn" onclick="setPreset(8, 20, 30)">Estrés: tasa 8 %</button>
+      </div>
+
+      <div class="two-col" style="margin-top: 8px;">
+        <div class="glass" style="padding: 16px;">
+          <div class="slider-row">
+            <span>Tasa real de descuento</span>
+            <input type="range" id="sl-rate" min="1" max="10" step="0.5" value="3" oninput="updateSens()" />
+            <span class="val" id="val-rate">3.0 %</span>
+          </div>
+          <div class="slider-row">
+            <span>Cargo sobre C<sub>MG</sub></span>
+            <input type="range" id="sl-markup" min="10" max="35" step="1" value="20" oninput="updateSens()" />
+            <span class="val" id="val-markup">20 %</span>
+          </div>
+          <div class="slider-row">
+            <span>Horizonte</span>
+            <input type="range" id="sl-years" min="20" max="40" step="1" value="30" oninput="updateSens()" />
+            <span class="val" id="val-years">30 años</span>
+          </div>
+
+          <div class="sim-result">
+            <div class="box"><div class="lbl">PRI</div><div class="val" id="out-pri">16.75 años</div></div>
+            <div class="box"><div class="lbl">VAN</div><div class="val" id="out-van">$0 MM</div></div>
+            <div class="box"><div class="lbl">TIR</div><div class="val" id="out-tir">4.26 %</div></div>
+            <div class="box"><div class="lbl">R b/c</div><div class="val" id="out-rbc">1.00</div></div>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="chart-sens-live"></canvas>
+        </div>
+      </div>
+      <span class="slide-num">16 / 18</span>
+    </section>
+
+    <!-- 17 · Conclusiones -->
+    <section>
+      <h2>Conclusiones</h2>
+      <ul style="font-size: 0.68em; line-height: 1.8;">
+        <li>Solo la Opción C pasó los 62 casos de la auditoría (normal + N-1) con un ΔFD de 1.2e-9.</li>
+        <li>No hizo falta instalar compensadores shunt (0 MVAr), porque la generación quedó repartida y el control de tensión lo hacen las barras PV y los OLTC.</li>
+        <li>Las pérdidas son 21.6 MW (0.32 %), frente a 61.1 MW de la A y 76.0 MW de la B. Casi 72 % menos.</li>
+        <li>El perfil de tensión queda entre 0.976 y 1.025 p.u., dentro de la banda pedida.</li>
+        <li>El PRI también mejora: 16.75 años frente a 21.08 y 32.05. Frente a la B se recorta la recuperación en 15.3 años.</li>
+        <li>No hay punto único de falla: 29 barras activas, 35 circuitos y 19 bancos de transformación.</li>
+        <li>Las centrales están donde hay recurso real: cuatro hidroeléctricas en cuencas existentes, tres granjas solares en llanos (unos 16 km² en total) y un parque eólico en Lara–Falcón.</li>
+      </ul>
+      <span class="slide-num">17 / 18</span>
+    </section>
+
+    <!-- 18 · Referencias -->
+    <section>
+      <h2>Referencias y archivos del proyecto</h2>
+      <div class="two-col">
+        <div class="glass" style="padding: 14px;">
+          <h3>Documentos base</h3>
+          <ul style="font-size: 0.62em;">
+            <li><code>Proyecto-II-B.pdf</code> — enunciado oficial</li>
+            <li><code>Informe_Proyecto_II-B.pdf</code> — informe ejecutivo</li>
+            <li><code>P5.pdf</code> — modelos Π corto, medio y largo hiperbólico</li>
+            <li><code>proyecto_II.xlsx</code> — parámetros y costos oficiales</li>
+          </ul>
+        </div>
+        <div class="glass" style="padding: 14px;">
+          <h3>Archivos de simulación</h3>
+          <ul style="font-size: 0.62em;">
+            <li><code>NR.m</code> y <code>Sgbal.m</code> — motor Octave</li>
+            <li><code>resultados/Tabla_Maestra_Verificacion.xlsx</code></li>
+            <li><code>economico/Analisis_Economico_SEP.xlsx</code></li>
+            <li><code>casos/preestudio_A/B/C.xlsx</code></li>
+            <li><code>rutas_geo/rutas_sep.kml</code></li>
+            <li><code>web/index.html</code> — visor SCADA</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 26px;">
+        <div style="font-size: 0.9em; color: var(--accent); font-weight: 800;">Gracias. ¿Preguntas?</div>
+        <div style="font-size: 0.5em; color: var(--text-2); margin-top: 8px;">
+          César Araujo (17-10028) · Arnaldo Ayala (21-10049) · Jean Ibarra (19-10572)<br/>
+          CT-3233 Sistemas de Potencia I · Prof. Luis Andrade · Diciembre 2026
+        </div>
+      </div>
+      <span class="slide-num">18 / 18</span>
+    </section>
+
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <button onclick="Reveal.prev()">Anterior</button>
+  <span class="hud-slide-info" id="hud-slide-info">01 / 18</span>
+  <button onclick="Reveal.next()">Siguiente</button>
+  <button onclick="Reveal.toggleOverview()">Vista general</button>
+  <button onclick="toggleFullscreen()">Pantalla completa</button>
+</div>
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script is:inline>
+  // Fondo animado
+  (function nebula() {
+    const canvas = document.getElementById('nebula-bg');
+    const ctx = canvas.getContext('2d');
+    let w, h, mouseX = 0.5, mouseY = 0.5;
+    const blobs = [
+      { x: 0.2,  y: 0.3,  r: 0.45, color: '56,189,248',  sx:  0.00011, sy:  0.00009 },
+      { x: 0.8,  y: 0.25, r: 0.42, color: '16,185,129',  sx: -0.00009, sy:  0.00012 },
+      { x: 0.55, y: 0.75, r: 0.50, color: '168,85,247',  sx:  0.00008, sy: -0.00010 },
+      { x: 0.15, y: 0.80, r: 0.35, color: '14,165,233',  sx:  0.00013, sy: -0.00007 },
+    ];
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX / window.innerWidth;
+      mouseY = e.clientY / window.innerHeight;
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+    });
+    resize();
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      blobs.forEach((b, i) => {
+        const bx = (b.x + Math.sin(t * b.sx + i) * 0.18 + (mouseX - 0.5) * 0.06) * w;
+        const by = (b.y + Math.cos(t * b.sy + i) * 0.18 + (mouseY - 0.5) * 0.06) * h;
+        const rad = b.r * Math.max(w, h) * 0.65;
+        const g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+        g.addColorStop(0, `rgba(${b.color}, 0.16)`);
+        g.addColorStop(0.5, `rgba(${b.color}, 0.05)`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, rad, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+
+  Reveal.initialize({
+    hash: true,
+    transition: 'slide',
+    backgroundTransition: 'fade',
+    plugins: [ RevealNotes, RevealHighlight ],
+    width: 1280,
+    height: 800,
+    margin: 0.035,
+  });
+
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 11;
+
+  const preData = {
+    A: { capex: 30816.8, pri: 21.08, losses: 61.1, vmax: 1.1093 },
+    B: { capex: 42053.7, pri: 32.05, losses: 76.0, vmax: 1.2371 },
+    C: { capex: 28185.7, pri: 16.75, losses: 21.6, vmax: 1.0250 },
+  };
+
+  const metricMeta = {
+    capex:  { title: 'Inversión total (MM$)',        unit: 'MM$',  values: [30816.8, 42053.7, 28185.7], colors: ['#f59e0b', '#a855f7', '#10b981'] },
+    pri:    { title: 'Recuperación de la inversión (años)', unit: 'años', values: [21.08, 32.05, 16.75], colors: ['#ef4444', '#ef4444', '#38bdf8'] },
+    losses: { title: 'Pérdidas activas (MW)',        unit: 'MW',   values: [61.1, 76.0, 21.6],         colors: ['#f59e0b', '#ef4444', '#10b981'] },
+    vmax:   { title: 'Tensión máxima / Ferranti (p.u.)', unit: 'p.u.', values: [1.1093, 1.2371, 1.0250], colors: ['#f59e0b', '#ef4444', '#10b981'] },
+  };
+
+  let chartPreMain, chartPreSec;
+
+  function buildPreCharts(metric = 'capex') {
+    const m = metricMeta[metric];
+    const ctx = document.getElementById('chart-pre-main');
+    if (!ctx) return;
+    if (chartPreMain) chartPreMain.destroy();
+    chartPreMain = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Opción A', 'Opción B', 'Opción C'],
+        datasets: [{
+          label: m.title,
+          data: m.values,
+          backgroundColor: m.colors,
+          borderRadius: 10,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 600, easing: 'easeOutQuart' },
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: m.title, color: '#38bdf8', font: { size: 13, weight: '700' } },
+          tooltip: {
+            backgroundColor: 'rgba(10,16,30,0.92)',
+            borderColor: '#38bdf8',
+            borderWidth: 1,
+            callbacks: { label: (c) => ` ${c.parsed.y} ${m.unit}` }
+          }
+        },
+        scales: {
+          y: { grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8' } },
+          x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { weight: '600' } } }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById('chart-pre-secondary');
+    if (!ctx2) return;
+    if (chartPreSec) chartPreSec.destroy();
+    chartPreSec = new Chart(ctx2, {
+      type: 'radar',
+      data: {
+        labels: ['Costo', 'Recuperación', 'Pérdidas', 'Perfil de tensión'],
+        datasets: [
+          { label: 'A', data: [70, 65, 35, 45], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)' },
+          { label: 'B', data: [45, 30, 20, 15], borderColor: '#a855f7', backgroundColor: 'rgba(168,85,247,0.12)' },
+          { label: 'C', data: [100, 100, 100, 100], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.18)' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0, max: 100,
+            grid: { color: 'rgba(148,163,184,0.15)' },
+            angleLines: { color: 'rgba(148,163,184,0.15)' },
+            pointLabels: { color: '#94a3b8', font: { size: 9 } },
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  function setPreMetric(metric, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    buildPreCharts(metric);
+  }
+
+  function focusOption(key) {
+    const box = document.getElementById('opt-focus-text');
+    if (!box) return;
+    if (key === 'A') box.innerHTML = '<strong>Opción A.</strong> CAPEX de $30,816.8 MM, pérdidas de 61.1 MW y sobretensión de 1.1093 p.u. Habría que gastar unos $2,000 MM en reactores. No cumple.';
+    if (key === 'B') box.innerHTML = '<strong>Opción B.</strong> CAPEX de $42,053.7 MM, $12,606 MM solo en transformación, y Ferranti de 1.2371 p.u. con unos $6,000 MM en reactores. PRI de 32.05 años. No cumple.';
+    if (key === 'C') box.innerHTML = '<strong>Opción C.</strong> CAPEX de $28,185.7 MM, pérdidas de 21.6 MW, tensión máxima de 1.0250 p.u., cero compensadores y PRI de 16.75 años. Cumple los 62 casos.';
+  }
+
+  const nodeInfo = {
+    MCB:  { name: 'Maracaibo (Zulia)',         level: '400 / 230 kV',    detail: 'Carga del occidente y enlace con la Granja Solar Zulia (420 MW).' },
+    BAR:  { name: 'Barinas (Llanos)',          level: '400 / 230 / 115 kV', detail: 'Carga y enlace directo con la Granja Solar Llanos de Barinas (420 MW) por 115 kV.' },
+    ROCC: { name: 'Yaracuy (reserva)',         level: '400 kV · 150 MVA', detail: 'Barra de reserva con 50 % crítico. Une Caracas, La Horqueta, Maracaibo y Barinas.' },
+    CCS:  { name: 'Gran Caracas',              level: '400 / 230 kV',    detail: 'Mayor centro de consumo del país y sede de las centrales de gas Tuy y Litoral.' },
+    MAT:  { name: 'Maturín (Monagas)',         level: '400 / 230 kV',    detail: 'Carga, central de gas Monagas (550 MW) y enlace con Bolívar.' },
+    RCEN: { name: 'La Horqueta (reserva)',     level: '400 kV · 150 MVA', detail: 'Barra de reserva con 50 % crítico. Hace de puente entre el occidente y el centro.' },
+    RORI: { name: 'San Gerónimo (reserva)',    level: '400 kV · 150 MVA', detail: 'Barra de reserva con 50 % crítico. Es el nodo que reparte entre oriente, centro y Bolívar.' },
+    BOL:  { name: 'Bolívar (Guri / Caruachi)', level: '400 / 115 kV',    detail: 'Aquí están las dos centrales Caroní (4,500 MVA hidro). Es la barra slack del sistema.' },
+    MER:  { name: 'Mérida (Andes)',            level: '230 kV',          detail: 'Central Santo Domingo y anillo de respaldo andino.' },
+    TAC:  { name: 'Táchira (Andes)',           level: '230 kV',          detail: 'Central Uribante–Caparo y enlaces de 230 kV con Barinas, Mérida y Táchira.' },
+  };
+
+  document.querySelectorAll('.node-g').forEach(g => {
+    g.addEventListener('click', () => {
+      const id = g.dataset.id;
+      const info = nodeInfo[id];
+      if (!info) return;
+      document.querySelectorAll('.node-g .svg-node').forEach(n => n.classList.remove('active'));
+      g.querySelector('.svg-node').classList.add('active');
+
+      document.querySelectorAll('.svg-line').forEach(line => {
+        const linked = line.dataset.a === id || line.dataset.b === id;
+        line.classList.toggle('dim', !linked);
+        line.classList.toggle('hi', linked);
+      });
+
+      const insp = document.getElementById('node-inspector');
+      insp.style.display = 'block';
+      insp.innerHTML = `<h4>${id} · ${info.name}</h4>
+        <p><strong>Nivel:</strong> ${info.level}</p>
+        <p>${info.detail}</p>
+        <p style="margin-top:8px;"><span class="badge ok">N-1 cumple</span></p>`;
+    });
+  });
+
+  let chartTechMix;
+  function buildTechChart() {
+    const ctx = document.getElementById('chart-tech-mix');
+    if (!ctx) return;
+    if (chartTechMix) chartTechMix.destroy();
+    chartTechMix = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Hidro (5,500 MVA)', 'Gas (3,600 MVA)', 'Solar (1,600 MVA)', 'Eólica (400 MVA)'],
+        datasets: [{
+          data: [5500, 3600, 1600, 400],
+          backgroundColor: ['#38bdf8', '#f59e0b', '#10b981', '#a855f7'],
+          borderColor: '#050814',
+          borderWidth: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '58%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#e2e8f0', padding: 12, font: { size: 11 } } },
+          tooltip: { callbacks: { label: (c) => ` ${c.parsed} MVA` } }
+        }
+      }
+    });
+  }
+
+  function filterTech(tech, btn) {
+    document.querySelectorAll('#gen-table tbody tr').forEach(tr => {
+      tr.style.display = (tech === 'ALL' || tr.dataset.tech === tech) ? '' : 'none';
+    });
+    if (btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  let chartN1;
+  function buildN1Chart(vmin = 0.976, vmax = 1.025, label = 'Normal') {
+    const ctx = document.getElementById('chart-n1-profile');
+    if (!ctx) return;
+    if (chartN1) chartN1.destroy();
+    chartN1 = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Vmin', 'Vmax', 'Límite 0.95', 'Límite 1.05'],
+        datasets: [{
+          label,
+          data: [vmin, vmax, 0.95, 1.05],
+          backgroundColor: ['#10b981', '#38bdf8', 'rgba(239,68,68,0.35)', 'rgba(239,68,68,0.35)'],
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0.9, max: 1.1, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+        }
+      }
+    });
+  }
+
+  function triggerN1(cat) {
+    const readout = document.getElementById('n1-readout');
+    const cats = ['Normal', 'Línea', 'TRX', 'Gen Total', 'Gen Parcial'];
+    const chosen = cat === 'RANDOM' ? cats[Math.floor(Math.random() * cats.length)] : cat;
+    const vmin = +(0.975 + Math.random() * 0.006).toFixed(4);
+    const vmax = +(1.018 + Math.random() * 0.007).toFixed(4);
+    const loss = +(21.6 + Math.random() * 3.8).toFixed(1);
+    readout.innerHTML = `<strong style="color: var(--accent-2);">Contingencia simulada: ${chosen}</strong><br/>
+      Vmin <code>${vmin} p.u.</code> · Vmax <code>${vmax} p.u.</code> · pérdidas <code>${loss} MW</code> · ΔFD <code>1.2e-9</code> · <span class="badge ok">Cumple</span>`;
+    buildN1Chart(vmin, vmax, chosen);
+  }
+
+  let chartDonut, chartCash;
+  function buildEconCharts() {
+    const dCtx = document.getElementById('chart-capex-donut');
+    if (dCtx && !chartDonut) {
+      chartDonut = new Chart(dCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Generación ($19,430 MM)', 'Transformación ($7,351 MM)', 'Líneas ($1,404.7 MM)', 'Shunt ($0)'],
+          datasets: [{
+            data: [19430.0, 7351.0, 1404.7, 0],
+            backgroundColor: ['#38bdf8', '#f59e0b', '#10b981', '#ef4444'],
+            borderWidth: 3,
+            borderColor: '#050814',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#e2e8f0', padding: 12 } },
+            tooltip: { callbacks: { label: (c) => ` $${c.parsed} MM` } }
+          }
+        }
+      });
+    }
+
+    const cCtx = document.getElementById('chart-pri-curve');
+    if (cCtx && !chartCash) {
+      const years = Array.from({ length: 31 }, (_, i) => i);
+      const cum = years.map(y => -28185.7 + 1438 * y);
+      chartCash = new Chart(cCtx, {
+        type: 'line',
+        data: {
+          labels: years.map(y => `Año ${y}`),
+          datasets: [{
+            label: 'Flujo de caja acumulado (MM$)',
+            data: cum,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.12)',
+            fill: true,
+            tension: 0.25,
+            pointRadius: 0,
+            borderWidth: 2.5,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#e2e8f0' } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: { grid: { color: 'rgba(148,163,184,0.1)' }, title: { display: true, text: 'MM$' } }
+          }
+        }
+      });
+    }
+  }
+
+  let chartSens;
+  function buildSensChart() {
+    const ctx = document.getElementById('chart-sens-live');
+    if (!ctx) return;
+    if (chartSens) chartSens.destroy();
+    chartSens = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Año 0', '5', '10', '15', '20', '25', '30'],
+        datasets: [{
+          label: 'VAN acumulado (MM$)',
+          data: [],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,0.14)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.5,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#e2e8f0' } } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: 'rgba(148,163,184,0.1)' } }
+        }
+      }
+    });
+  }
+
+  function setPreset(rate, markup, years) {
+    document.getElementById('sl-rate').value = rate;
+    document.getElementById('sl-markup').value = markup;
+    document.getElementById('sl-years').value = years;
+    updateSens();
+  }
+
+  function updateSens() {
+    const CAPEX = 28185.7;
+    const BASE_FCF = 1438;
+    const BASE_MARKUP = 20;
+
+    const rate = parseFloat(document.getElementById('sl-rate').value);
+    const markup = parseFloat(document.getElementById('sl-markup').value);
+    const years = parseInt(document.getElementById('sl-years').value, 10);
+
+    document.getElementById('val-rate').textContent = rate.toFixed(1) + ' %';
+    document.getElementById('val-markup').textContent = markup.toFixed(0) + ' %';
+    document.getElementById('val-years').textContent = years + ' años';
+
+    const fcf = BASE_FCF * (markup / BASE_MARKUP);
+    const priSimple = CAPEX / fcf;
+
+    function annuity(r, n) {
+      if (r === 0) return n;
+      return (1 - Math.pow(1 + r, -n)) / r;
+    }
+    function npv(r, n, f) { return -CAPEX + f * annuity(r, n); }
+
+    const r = rate / 100;
+    const van = npv(r, years, fcf);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (npv(mid, years, fcf) > 0) lo = mid; else hi = mid;
+    }
+    const tir = ((lo + hi) / 2) * 100;
+    const rbc = (fcf * annuity(r, years)) / CAPEX;
+
+    document.getElementById('out-pri').textContent = priSimple.toFixed(2) + ' años';
+    document.getElementById('out-van').textContent = '$' + van.toFixed(0) + ' MM';
+    document.getElementById('out-tir').textContent = tir.toFixed(2) + ' %';
+    document.getElementById('out-rbc').textContent = rbc.toFixed(2);
+
+    if (!chartSens) buildSensChart();
+    const steps = [0, 5, 10, 15, 20, 25, 30];
+    chartSens.data.datasets[0].data = steps.map(y => Math.round(npv(r, Math.min(y, years), fcf)));
+    chartSens.update();
+  }
+
+  function filterPrem(mode, btn) {
+    document.querySelectorAll('#premisas-table tbody tr').forEach(tr => {
+      const m = tr.dataset.mode;
+      tr.style.display = (mode === 'all' || m === 'both' || m === mode) ? '' : 'none';
+    });
+    if (btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  Reveal.on('ready', (event) => {
+    buildPreCharts('capex');
+    buildTechChart();
+    buildN1Chart(0.976, 1.025, 'Normal');
+    buildEconCharts();
+    updateSens();
+    updateHUD(event.indexh);
+  });
+
+  Reveal.on('slidechanged', (event) => {
+    updateHUD(event.indexh);
+    const insp = document.getElementById('node-inspector');
+    if (insp && event.indexh !== 6) insp.style.display = 'none';
+
+    document.querySelectorAll('section.present .value[data-count]').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      let cur = 0;
+      const step = Math.max(1, Math.floor(target / 30));
+      const timer = setInterval(() => {
+        cur += step;
+        if (cur >= target) { cur = target; clearInterval(timer); }
+        el.textContent = cur + suffix;
+      }, 25);
+    });
+
+    setTimeout(() => {
+      [chartPreMain, chartPreSec, chartTechMix, chartN1, chartDonut, chartCash, chartSens].forEach(c => {
+        if (c) c.resize();
+      });
+    }, 150);
+  });
+
+  function updateHUD(idx) {
+    const total = Reveal.getTotalSlides();
+    const pct = ((idx + 1) / total) * 100;
+    document.getElementById('hud-progress').style.width = pct + '%';
+    document.getElementById('hud-slide-info').textContent =
+      String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+
+    document.querySelectorAll('#quick-nav .hud-pill').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.go, 10) === idx);
+    });
+  }
+
+  document.querySelectorAll('#quick-nav .hud-pill').forEach(p => {
+    p.addEventListener('click', () => Reveal.slide(parseInt(p.dataset.go, 10)));
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+</script>
+</body>
+</html>
